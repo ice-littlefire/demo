@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyLog 文娱打卡空间</title>
+    <style>
+        :root {
+            --bg: #f6f3ee;
+            --panel: rgba(255, 255, 255, 0.82);
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #e7dfd4;
+            --accent: #c96f4a;
+            --accent-deep: #a85331;
+            --accent-soft: #fff2ea;
+            --tag-movie: #f59e0b;
+            --tag-anime: #10b981;
+            --tag-novel: #6366f1;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --edit: #2563eb;
+            --edit-soft: #eff6ff;
+            --shadow: 0 18px 45px rgba(113, 88, 63, 0.12);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(255, 214, 170, 0.55), transparent 28%),
+                radial-gradient(circle at top right, rgba(255, 241, 216, 0.9), transparent 26%),
+                linear-gradient(180deg, #fbf8f4 0%, var(--bg) 100%);
+        }
+
+        .page {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 40px 0 56px;
+        }
+
+        .hero {
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 30px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 249, 242, 0.82));
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(30px, 5vw, 44px);
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+        }
+
+        .hero p {
+            margin: 14px 0 0;
+            max-width: 620px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+            margin-top: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: var(--radius-lg);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-panel {
+            position: sticky;
+            top: 18px;
+            padding: 24px;
+        }
+
+        .wall-panel {
+            padding: 24px;
+        }
+
+        .section-title {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .section-desc {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .edit-tip {
+            display: none;
+            margin: 0 0 18px;
+            padding: 12px 14px;
+            border: 1px solid #dbeafe;
+            border-radius: var(--radius-sm);
+            background: var(--edit-soft);
+            color: #1d4ed8;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .edit-tip.show {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            width: 100%;
+            font: inherit;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: rgba(201, 111, 74, 0.6);
+            box-shadow: 0 0 0 4px rgba(201, 111, 74, 0.12);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .submit-btn,
+        .ghost-btn {
+            border: none;
+            border-radius: 999px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            color: #fff;
+            box-shadow: 0 14px 28px rgba(169, 83, 49, 0.25);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 32px rgba(169, 83, 49, 0.28);
+        }
+
+        .submit-btn.editing {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            box-shadow: 0 14px 28px rgba(37, 99, 235, 0.24);
+        }
+
+        .ghost-btn {
+            display: none;
+            width: auto;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.88);
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+        }
+
+        .ghost-btn.show {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ghost-btn:hover {
+            transform: translateY(-1px);
+            background: #fff;
+        }
+
+        .submit-btn:disabled,
+        .ghost-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .wall-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .count-badge {
+            flex-shrink: 0;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #fff5ee;
+            color: var(--accent-deep);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .filter-btn {
+            width: auto;
+            padding: 9px 16px;
+            border: 1px solid #eadfce;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.84);
+            color: #6a5a48;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(201, 111, 74, 0.35);
+            color: var(--accent-deep);
+        }
+
+        .filter-btn.active {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            color: #fff;
+            box-shadow: 0 10px 22px rgba(169, 83, 49, 0.18);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .empty-state {
+            padding: 48px 20px;
+            border: 1px dashed var(--line);
+            border-radius: var(--radius-md);
+            text-align: center;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .log-card {
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(240, 232, 222, 0.95);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 251, 246, 0.92));
+            box-shadow: 0 12px 30px rgba(76, 58, 41, 0.08);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+        }
+
+        .log-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 34px rgba(76, 58, 41, 0.12);
+        }
+
+        .log-card.deleting {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .log-card.editing-card {
+            border-color: rgba(37, 99, 235, 0.32);
+            box-shadow: 0 16px 34px rgba(37, 99, 235, 0.12);
+        }
+
+        .log-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 5px;
+            background: linear-gradient(90deg, rgba(201, 111, 74, 0.85), rgba(244, 179, 127, 0.95));
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 20px;
+            line-height: 1.4;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .tag.movie {
+            background: var(--tag-movie);
+        }
+
+        .tag.anime {
+            background: var(--tag-anime);
+        }
+
+        .tag.novel {
+            background: var(--tag-novel);
+        }
+
+        .action-btn {
+            width: auto;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn {
+            border: 1px solid #bfdbfe;
+            background: var(--edit-soft);
+            color: var(--edit);
+        }
+
+        .edit-btn:hover {
+            background: var(--edit);
+            color: #fff;
+            border-color: var(--edit);
+        }
+
+        .delete-btn {
+            border: 1px solid #f4d5d5;
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .rating {
+            margin-bottom: 12px;
+            color: var(--accent-deep);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .review {
+            margin: 0;
+            color: #4b5563;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .meta {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #efe7dc;
+            color: #8b7d6d;
+            font-size: 12px;
+        }
+
+        @media (max-width: 920px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page {
+                width: min(100% - 20px, 1120px);
+                padding-top: 22px;
+            }
+
+            .hero,
+            .form-panel,
+            .wall-panel {
+                padding: 20px;
+            }
+
+            .wall-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .card-top {
+                flex-direction: column;
+            }
+
+            .card-actions {
+                width: 100%;
+                align-items: stretch;
+            }
+
+            .card-buttons {
+                justify-content: flex-start;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="hero">
+            <h1>MyLog 文娱打卡空间</h1>
+            <p>把你最近看过的电影、追过的动漫、读过的小说，整理成一面轻盈又清楚的足迹墙。这个页面使用纯 HTML、CSS 和 JavaScript 编写，直接双击打开就能连接你的 FastAPI 后端。</p>
+        </header>
+
+        <main class="layout">
+            <section class="panel form-panel">
+                <h2 class="section-title">打卡记录区</h2>
+                <p class="section-desc">填写作品信息后点击保存，页面会把数据发送到 `http://127.0.0.1:8000/logs/`。如果你点击了某张卡片上的“编辑”，这里会自动进入更新模式。</p>
+                <div id="editTip" class="edit-tip"></div>
+
+                <form id="logForm">
+                    <div class="form-group">
+                        <label for="title">作品名称</label>
+                        <input id="title" name="title" type="text" placeholder="例如：星际穿越" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">分类</label>
+                        <select id="category" name="category" required>
+                            <option value="电影">电影</option>
+                            <option value="动漫">动漫</option>
+                            <option value="小说">小说</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating">评分（1 到 5）</label>
+                        <input id="rating" name="rating" type="number" min="1" max="5" step="0.1" placeholder="例如：4.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="review">观后感</label>
+                        <textarea id="review" name="review" placeholder="可以简单记录一下你的感受，也可以留空。"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="submitBtn" class="submit-btn" type="submit">保存提交</button>
+                        <button id="cancelEditBtn" class="ghost-btn" type="button">取消编辑</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel wall-panel">
+                <div class="wall-top">
+                    <div>
+                        <h2 class="section-title">我的足迹墙</h2>
+                        <p class="section-desc">页面加载时会自动拉取所有记录，并支持按分类筛选。你也可以直接在卡片上编辑或删除记录。</p>
+                    </div>
+                    <div id="countBadge" class="count-badge">共 0 条记录</div>
+                </div>
+
+                <div class="filter-bar" id="filterBar">
+                    <button class="filter-btn active" type="button" data-category="全部">全部</button>
+                    <button class="filter-btn" type="button" data-category="电影">电影</button>
+                    <button class="filter-btn" type="button" data-category="动漫">动漫</button>
+                    <button class="filter-btn" type="button" data-category="小说">小说</button>
+                </div>
+
+                <div id="logList" class="card-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/logs/";
+
+        const logForm = document.getElementById("logForm");
+        const logList = document.getElementById("logList");
+        const submitBtn = document.getElementById("submitBtn");
+        const cancelEditBtn = document.getElementById("cancelEditBtn");
+        const countBadge = document.getElementById("countBadge");
+        const filterBar = document.getElementById("filterBar");
+        const editTip = document.getElementById("editTip");
+        const titleInput = document.getElementById("title");
+        const categoryInput = document.getElementById("category");
+        const ratingInput = document.getElementById("rating");
+        const reviewInput = document.getElementById("review");
+
+        let allLogs = [];
+        let currentFilter = "全部";
+
+        // currentEditingId 用来记录当前正在编辑哪一条数据。
+        // 如果它是 null，就代表表单当前处于“新增模式”。
+        let currentEditingId = null;
+
+        function getCategoryClass(category) {
+            if (category === "电影") return "movie";
+            if (category === "动漫") return "anime";
+            return "novel";
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+
+            if (Number.isNaN(date.getTime())) {
+                return dateString;
+            }
+
+            return date.toLocaleString("zh-CN", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        function getFilteredLogs() {
+            if (currentFilter === "全部") {
+                return allLogs;
+            }
+
+            return allLogs.filter((log) => log.category === currentFilter);
+        }
+
+        function updateFilterButtons() {
+            const buttons = filterBar.querySelectorAll(".filter-btn");
+
+            buttons.forEach((button) => {
+                if (button.dataset.category === currentFilter) {
+                    button.classList.add("active");
+                } else {
+                    button.classList.remove("active");
+                }
+            });
+        }
+
+        // 根据 currentEditingId 的状态，切换表单是“新增模式”还是“编辑模式”。
+        function updateFormMode() {
+            if (currentEditingId === null) {
+                submitBtn.textContent = "保存提交";
+                submitBtn.classList.remove("editing");
+                cancelEditBtn.classList.remove("show");
+                editTip.classList.remove("show");
+                editTip.textContent = "";
+                return;
+            }
+
+            submitBtn.textContent = "更新记录";
+            submitBtn.classList.add("editing");
+            cancelEditBtn.classList.add("show");
+            editTip.classList.add("show");
+            editTip.textContent = `当前正在编辑 ID 为 ${currentEditingId} 的记录，修改完成后点击“更新记录”。`;
+        }
+
+        // 清空表单，并把状态恢复成默认的新增模式。
+        function resetFormMode() {
+            currentEditingId = null;
+            logForm.reset();
+            updateFormMode();
+            clearEditingCardHighlight();
+        }
+
+        // 给当前被编辑的卡片加上高亮，帮助用户知道正在修改哪一条数据。
+        function highlightEditingCard() {
+            const cards = logList.querySelectorAll(".log-card");
+
+            cards.forEach((card) => {
+                if (Number(card.dataset.id) === currentEditingId) {
+                    card.classList.add("editing-card");
+                } else {
+                    card.classList.remove("editing-card");
+                }
+            });
+        }
+
+        function clearEditingCardHighlight() {
+            const cards = logList.querySelectorAll(".log-card");
+            cards.forEach((card) => card.classList.remove("editing-card"));
+        }
+
+        function renderLogs(logs) {
+            console.log("准备渲染记录列表：", logs);
+            countBadge.textContent = `当前显示 ${logs.length} 条记录`;
+
+            if (logs.length === 0) {
+                const emptyText = currentFilter === "全部"
+                    ? "还没有打卡记录，先写下你的第一条文娱足迹吧。"
+                    : `当前“${currentFilter}”分类下还没有记录。`;
+
+                logList.innerHTML = `
+                    <div class="empty-state">
+                        <p>${emptyText}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            logList.innerHTML = logs.map((log) => {
+                const reviewText = log.review && log.review.trim() ? log.review : "这次还没有留下评价。";
+
+                return `
+                    <article class="log-card" data-id="${log.id}">
+                        <div class="card-top">
+                            <h3 class="card-title">${log.title}</h3>
+                            <div class="card-actions">
+                                <span class="tag ${getCategoryClass(log.category)}">${log.category}</span>
+                                <div class="card-buttons">
+                                    <button class="action-btn edit-btn" type="button" data-id="${log.id}">编辑</button>
+                                    <button class="action-btn delete-btn" type="button" data-id="${log.id}">删除</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rating">评分：${Number(log.rating).toFixed(1)} / 5.0</div>
+                        <p class="review">${reviewText}</p>
+                        <div class="meta">记录时间：${formatDateTime(log.created_at)}</div>
+                    </article>
+                `;
+            }).join("");
+
+            highlightEditingCard();
+        }
+
+        function refreshView() {
+            updateFilterButtons();
+            renderLogs(getFilteredLogs());
+        }
+
+        async function loadLogs() {
+            console.log("开始请求所有打卡记录：", API_URL);
+
+            try {
+                const response = await fetch(API_URL);
+                console.log("获取记录接口响应状态：", response.status);
+
+                if (!response.ok) {
+                    throw new Error(`获取记录失败，状态码：${response.status}`);
+                }
+
+                allLogs = await response.json();
+                console.log("成功获取记录数据：", allLogs);
+                refreshView();
+            } catch (error) {
+                console.error("加载记录时发生错误：", error);
+                alert("加载记录失败，请确认 FastAPI 服务正在运行，并查看控制台日志。");
+                logList.innerHTML = `
+                    <div class="empty-state">
+                        <p>暂时无法加载数据，请检查后端服务是否已启动。</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 点击卡片上的编辑按钮后，把当前记录的内容回填到左侧表单。
+        function startEdit(logId) {
+            const targetLog = allLogs.find((log) => log.id === logId);
+
+            if (!targetLog) {
+                alert("没有找到要编辑的记录。");
+                console.error("编辑失败，未找到记录 id：", logId);
+                return;
+            }
+
+            console.log("进入编辑模式，记录数据：", targetLog);
+
+            currentEditingId = logId;
+            titleInput.value = targetLog.title;
+            categoryInput.value = targetLog.category;
+            ratingInput.value = targetLog.rating;
+            reviewInput.value = targetLog.review || "";
+
+            updateFormMode();
+            highlightEditingCard();
+
+            // 自动滚动到顶部并聚焦标题输入框，让编辑动作更顺手。
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            titleInput.focus();
+        }
+
+        async function deleteLog(logId, buttonElement) {
+            const confirmed = window.confirm("确定要删除这条记录吗？删除后无法恢复。");
+
+            if (!confirmed) {
+                console.log("用户取消了删除操作，记录 id：", logId);
+                return;
+            }
+
+            const card = buttonElement.closest(".log-card");
+
+            if (card) {
+                card.classList.add("deleting");
+            }
+
+            buttonElement.disabled = true;
+            buttonElement.textContent = "删除中...";
+
+            console.log("准备删除记录，id：", logId);
+
+            try {
+                const response = await fetch(`${API_URL}${logId}`, {
+                    method: "DELETE"
+                });
+
+                console.log("删除接口响应状态：", response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("删除失败，服务端返回：", errorText);
+                    throw new Error(`删除失败，状态码：${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log("删除成功：", result);
+                alert("删除成功，这条记录已经从足迹墙移除。");
+
+                allLogs = allLogs.filter((log) => log.id !== logId);
+
+                // 如果删除的是当前正在编辑的记录，需要把左侧表单恢复成新增模式。
+                if (currentEditingId === logId) {
+                    resetFormMode();
+                }
+
+                refreshView();
+            } catch (error) {
+                console.error("删除记录时发生错误：", error);
+                alert("删除失败，请检查后端服务或控制台日志。");
+
+                if (card) {
+                    card.classList.remove("deleting");
+                }
+
+                buttonElement.disabled = false;
+                buttonElement.textContent = "删除";
+            }
+        }
+
+        // 表单提交时，根据 currentEditingId 判断是新增还是更新。
+        logForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const payload = {
+                title: titleInput.value.trim(),
+                category: categoryInput.value,
+                rating: Number(ratingInput.value),
+                review: reviewInput.value.trim()
+            };
+
+            console.log("准备提交的数据：", payload, "当前编辑 id：", currentEditingId);
+
+            if (!payload.title) {
+                alert("作品名称不能为空。");
+                return;
+            }
+
+            if (payload.rating < 1 || payload.rating > 5) {
+                alert("评分必须在 1 到 5 之间。");
+                return;
+            }
+
+            const isEditing = currentEditingId !== null;
+            const requestUrl = isEditing ? `${API_URL}${currentEditingId}` : API_URL;
+            const requestMethod = isEditing ? "PUT" : "POST";
+
+            submitBtn.disabled = true;
+            cancelEditBtn.disabled = true;
+            submitBtn.textContent = isEditing ? "更新中..." : "提交中...";
+
+            try {
+                const response = await fetch(requestUrl, {
+                    method: requestMethod,
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                console.log(`${requestMethod} 接口响应状态：`, response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("提交失败，服务端返回：", errorText);
+                    throw new Error(`提交失败，状态码：${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log("提交成功，返回数据：", result);
+                alert(isEditing ? "更新成功，这条记录已经被修改。" : "保存成功，新的打卡记录已经加入足迹墙。");
+
+                resetFormMode();
+                await loadLogs();
+            } catch (error) {
+                console.error("提交记录时发生错误：", error);
+                alert(isEditing ? "更新失败，请检查后端服务或控制台日志。" : "保存失败，请检查后端服务或控制台日志。");
+                updateFormMode();
+            } finally {
+                submitBtn.disabled = false;
+                cancelEditBtn.disabled = false;
+                updateFormMode();
+            }
+        });
+
+        filterBar.addEventListener("click", function (event) {
+            const button = event.target.closest(".filter-btn");
+
+            if (!button) {
+                return;
+            }
+
+            currentFilter = button.dataset.category;
+            console.log("切换筛选分类：", currentFilter);
+            refreshView();
+        });
+
+        // 统一监听卡片区域内的编辑和删除按钮。
+        logList.addEventListener("click", function (event) {
+            const editButton = event.target.closest(".edit-btn");
+            const deleteButton = event.target.closest(".delete-btn");
+
+            if (editButton) {
+                const logId = Number(editButton.dataset.id);
+                startEdit(logId);
+                return;
+            }
+
+            if (deleteButton) {
+                const logId = Number(deleteButton.dataset.id);
+                deleteLog(logId, deleteButton);
+            }
+        });
+
+        // 点击“取消编辑”后，恢复成普通新增模式。
+        cancelEditBtn.addEventListener("click", function () {
+            console.log("用户取消编辑，恢复新增模式。");
+            resetFormMode();
+        });
+
+        updateFormMode();
+        loadLogs();
+    </script>
+</body>
+</html>
